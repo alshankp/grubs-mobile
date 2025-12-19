@@ -1,0 +1,48 @@
+version: 2.1
+
+jobs:
+  ios-test-build:
+    macos:
+      xcode: "15.0"
+    resource_class: macos.m1.medium.gen1
+
+    environment:
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+
+    steps:
+      - checkout
+
+      - run:
+          name: Install Node dependencies
+          command: |
+            cd grubss-mobile-main
+            npm install
+
+      - run:
+          name: Install CocoaPods
+          command: |
+            cd grubss-mobile-main/ios
+            pod install
+
+      - run:
+          name: Build iOS (Simulator – no signing)
+          command: |
+            cd grubss-mobile-main/ios
+            xcodebuild \
+              -workspace *.xcworkspace \
+              -scheme Grubss \
+              -sdk iphonesimulator \
+              -configuration Debug \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+
+      - store_artifacts:
+          path: grubss-mobile-main/ios/build
+          destination: ios-build
+
+workflows:
+  ios-test-workflow:
+    jobs:
+      - ios-test-build
